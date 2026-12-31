@@ -66,7 +66,7 @@ def listen() -> None:
 
             if user == "ClueBot NG":
                 cluebot_times.append(now)
-            elif "reverted" in comment:
+            if "reverted" in comment:
                 revert_times.append(now)
 
             prune(cluebot_times, now)
