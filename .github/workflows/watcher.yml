@@ -1,0 +1,32 @@
+name: Wikipedia Vandalism Watcher
+
+on:
+  schedule:
+    # Times in UTC (PST is UTC-8):
+    - cron: '0 15 * * *'   # 7:00 AM PST
+    - cron: '30 19 * * *'  # 11:30 AM PST
+    - cron: '0 0 * * *'    # 4:00 PM PST
+  workflow_dispatch:       # Lets you start it manually from the Actions tab to test
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 280   # Safety net (4 hr 40 min) under GitHub's 6-hr limit
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run watcher
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          MAX_RUNTIME_SECONDS: 16200  # 4.5 hours per shift
+        run: python watcher.py
